@@ -3,334 +3,731 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gemini Viral Prompt Builder PRO</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Gemini Viral Prompt Builder PRO+</title>
   <style>
-    :root{
-      --bg:#f3f4f6;
-      --card:#ffffff;
-      --text:#111827;
-      --muted:#6b7280;
-      --border:#d1d5db;
-      --accent:#6f42c1;
-      --accent-2:#8b5cf6;
-      --green:#16a34a;
-      --blue:#2563eb;
-      --orange:#ea580c;
-      --dark:#0b0b0f;
-      --terminal:#00ff7f;
-      --shadow:0 10px 30px rgba(0,0,0,.08);
-      --radius:14px;
+    :root {
+      --bg: #090b18;
+      --bg-soft: rgba(17, 22, 45, 0.86);
+      --bg-card: rgba(17, 24, 50, 0.92);
+      --bg-card-2: rgba(12, 18, 40, 0.95);
+      --bg-input: rgba(13, 20, 40, 0.92);
+      --line: rgba(120, 132, 255, 0.18);
+      --line-strong: rgba(129, 140, 248, 0.35);
+      --text: #eef2ff;
+      --muted: #97a2c4;
+      --accent: #6d5efc;
+      --accent-2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --shadow: 0 16px 60px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+      --radius-sm: 16px;
     }
 
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      background:var(--bg);
-      color:var(--text);
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Inter, Prompt, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(109,94,252,.22), transparent 28%),
+        radial-gradient(circle at 90% 6%, rgba(59,130,246,.12), transparent 24%),
+        radial-gradient(circle at 50% 100%, rgba(139,92,246,.14), transparent 25%),
+        linear-gradient(180deg, #080b16 0%, #090b18 40%, #070913 100%);
+      overflow-x: hidden;
     }
 
-    .container{
-      display:flex;
-      min-height:100vh;
+    .orb {
+      position: fixed;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(80px);
+      opacity: .4;
+      z-index: 0;
+      animation: floatOrb 18s ease-in-out infinite;
+    }
+    .orb.o1 { width: 280px; height: 280px; left: -60px; top: 120px; background: rgba(109,94,252,.28); }
+    .orb.o2 { width: 260px; height: 260px; right: -70px; top: 40px; background: rgba(59,130,246,.18); animation-delay: -6s; }
+    .orb.o3 { width: 300px; height: 300px; left: 35%; bottom: -100px; background: rgba(139,92,246,.16); animation-delay: -11s; }
+    @keyframes floatOrb {
+      0%,100% { transform: translateY(0) translateX(0) scale(1); }
+      33% { transform: translateY(-22px) translateX(20px) scale(1.03); }
+      66% { transform: translateY(16px) translateX(-12px) scale(.96); }
     }
 
-    .left{
-      width:70%;
-      padding:14px;
-      margin-right:30%;
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      min-height: 100vh;
     }
 
-    .right{
-      width:30%;
-      position:fixed;
-      right:0;
-      top:0;
-      height:100vh;
-      background:linear-gradient(180deg,#111 0%,#0b0b0f 100%);
-      color:var(--terminal);
-      padding:14px;
-      border-left:1px solid rgba(255,255,255,.08);
-      overflow:auto;
+    .sidebar {
+      background: rgba(10, 14, 28, 0.78);
+      backdrop-filter: blur(22px);
+      border-right: 1px solid var(--line);
+      padding: 22px;
+      overflow-y: auto;
     }
 
-    .topbar{
-      display:flex;
-      gap:8px;
-      margin-bottom:14px;
-      position:sticky;
-      top:0;
-      z-index:10;
-      background:rgba(243,244,246,.95);
-      backdrop-filter:blur(6px);
-      padding-bottom:8px;
+    .content {
+      padding: 24px;
+      overflow-y: auto;
     }
 
-    .grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:12px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(18,24,50,.9), rgba(10,14,28,.92));
+      box-shadow: var(--shadow);
+    }
+    .brand-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(109,94,252,.85), rgba(59,130,246,.8));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 30px rgba(109,94,252,.35);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.2;
+      letter-spacing: .02em;
+    }
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.55;
     }
 
-    .grid-1{grid-column:1 / -1}
-
-    .card{
-      background:var(--card);
-      border-radius:var(--radius);
-      padding:14px;
-      margin-bottom:12px;
-      box-shadow:var(--shadow);
-      border-left:5px solid var(--accent);
+    .panel {
+      background: linear-gradient(180deg, rgba(16,22,48,.95), rgba(11,16,34,.96));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .panel.compact { padding: 14px; }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-title h2, .panel-title h3 {
+      margin: 0;
+      font-size: .92rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+    }
+    .panel-title small {
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 600;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: .77rem;
+      line-height: 1.65;
     }
 
-    .card h2{
-      margin:0 0 8px;
-      font-size:16px;
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: .78rem;
+      font-weight: 700;
+      color: #dbe4ff;
+    }
+    .hint {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .7rem;
+      line-height: 1.5;
+    }
+    input, select, textarea, button {
+      font: inherit;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      color: var(--text);
+      background: var(--bg-input);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      outline: none;
+      transition: .25s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.02);
+    }
+    .input, .select { padding: 12px 14px; }
+    .textarea {
+      padding: 14px;
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 4px rgba(109,94,252,.12);
+      transform: translateY(-1px);
     }
 
-    .sub{
-      margin:0 0 8px;
-      color:var(--muted);
-      font-size:13px;
-      line-height:1.45;
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .chip {
+      width: auto;
+      padding: 8px 12px;
+      border: 1px solid rgba(129,140,248,.22);
+      border-radius: 999px;
+      background: rgba(109,94,252,.08);
+      color: #d9ddff;
+      font-size: .72rem;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .chip:hover {
+      border-color: rgba(129,140,248,.45);
+      background: rgba(109,94,252,.14);
+      transform: translateY(-1px);
     }
 
-    label{
-      display:block;
-      margin:10px 0 6px;
-      font-size:13px;
-      font-weight:600;
-      color:#374151;
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: linear-gradient(180deg, rgba(17,24,50,.94), rgba(11,16,34,.96));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat .k {
+      color: var(--muted);
+      font-size: .72rem;
+      margin-bottom: 6px;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+    .stat .v {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #fff;
     }
 
-    input,select,textarea,button{
-      width:100%;
-      padding:10px 12px;
-      border-radius:10px;
-      border:1px solid var(--border);
-      font:inherit;
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(19,25,52,.96), rgba(9,13,29,.96));
+      box-shadow: var(--shadow);
+    }
+    .hero h2 {
+      margin: 0;
+      font-size: 1.38rem;
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: .88rem;
+      max-width: 780px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(16,185,129,.12);
+      border: 1px solid rgba(16,185,129,.22);
+      color: #bbf7d0;
+      font-size: .76rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
 
-    textarea{resize:vertical; min-height:96px}
-
-    button{
-      cursor:pointer;
-      border:none;
-      font-weight:700;
-      transition:transform .05s ease, opacity .2s ease;
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
-    button:active{transform:translateY(1px)}
-    button:hover{opacity:.96}
+    .btn {
+      width: auto;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .25s ease;
+      box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-primary { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-secondary { background: linear-gradient(135deg, #6d5efc, #7c3aed); }
+    .btn-soft { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); color: #e6e9ff; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-red { background: linear-gradient(135deg, #7f1d1d, #991b1b); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
 
-    .btn-purple{background:var(--accent); color:#fff}
-    .btn-blue{background:var(--blue); color:#fff}
-    .btn-green{background:var(--green); color:#fff}
-    .btn-orange{background:var(--orange); color:#fff}
-    .btn-ghost{background:#e5e7eb; color:#111827}
+    .api-card {
+      border: 1px solid rgba(37, 99, 235, 0.28);
+      background: linear-gradient(180deg, rgba(8,35,79,.88), rgba(7,19,49,.96));
+    }
+    .api-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .api-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .api-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(245, 158, 11, .16);
+      color: #fbbf24;
+      font-size: 1rem;
+    }
+    .api-head h3 {
+      margin: 0;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+    .api-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge.purple { background: rgba(109,94,252,.14); color: #ddd6fe; border-color: rgba(129,140,248,.22); }
+    .badge.blue { background: rgba(59,130,246,.14); color: #bfdbfe; border-color: rgba(59,130,246,.22); }
+    .collapse-icon {
+      color: #dbe4ff;
+      transition: transform .2s ease;
+      font-size: .9rem;
+    }
+    .api-body { padding-top: 12px; }
 
-    .row{
-      display:flex;
-      gap:8px;
-      margin-top:8px;
+    .api-input-wrap { position: relative; }
+    .api-input {
+      width: 100%;
+      padding: 13px 48px 13px 14px;
+      border-radius: 16px;
+      background: rgba(7,14,33,.95);
+      color: #fff;
+      border: 1px solid rgba(52,211,153,.25);
+      box-shadow: inset 0 0 0 1px rgba(16,185,129,.06);
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: rgba(255,255,255,.06);
+      color: #fff;
+    }
+    .api-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .api-btn {
+      width: 100%;
+      border-radius: 14px;
+      padding: 11px 10px;
+      font-size: .8rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      transition: .2s ease;
+    }
+    .api-btn:hover { transform: translateY(-1px); }
+    .api-status, .native-status {
+      margin-top: 10px;
+      font-size: .72rem;
+      line-height: 1.55;
+    }
+    .native-status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(129,140,248,.18);
+      background: rgba(109,94,252,.08);
+      color: #dbe4ff;
+      font-weight: 700;
     }
 
-    .chips{
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      margin-top:8px;
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .result-card {
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(17,24,50,.96), rgba(10,14,28,.97));
+    }
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .result-head-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .result-icon.image { background: rgba(16,185,129,.14); color: #6ee7b7; }
+    .result-icon.video { background: rgba(245,158,11,.14); color: #fcd34d; }
+    .result-title {
+      margin: 0;
+      font-size: .98rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+    }
+    .result-sub {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.45;
+    }
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      width: auto;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.06);
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .mini-btn:hover { background: rgba(255,255,255,.1); }
+    .mini-btn.success { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.28); color: #bbf7d0; }
+    .result-body { padding: 0; }
+    .prompt-output {
+      display: block;
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
+      padding: 18px;
+      border: none;
+      background: transparent;
+      color: #f4f7ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: .83rem;
+      line-height: 1.72;
+      outline: none;
+      white-space: pre-wrap;
     }
 
-    .chip{
-      border:1px solid #d8b4fe;
-      background:#faf5ff;
-      color:#6b21a8;
-      padding:8px 10px;
-      border-radius:999px;
-      font-size:12px;
-      cursor:pointer;
-      width:auto;
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 220px;
+      padding: 26px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed rgba(129,140,248,.18);
+      border-radius: 24px;
+      background: rgba(17,24,50,.45);
+    }
+    .empty .icon { font-size: 2.7rem; opacity: .9; }
+    .empty h3 { margin: 0; font-size: 1.06rem; color: #fff; }
+    .empty p { margin: 0; max-width: 580px; line-height: 1.7; }
+
+    .summary-card {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      background: linear-gradient(180deg, rgba(17,24,50,.92), rgba(10,14,28,.94));
+      box-shadow: var(--shadow);
+    }
+    .summary-card h3 {
+      margin: 0 0 10px;
+      font-size: .95rem;
+      font-weight: 800;
+    }
+    .summary-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #dce5ff;
+      font-size: .82rem;
+      line-height: 1.8;
+      font-family: inherit;
     }
 
-    .statbar{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:10px;
-      margin-bottom:12px;
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 18, 0.72);
+      backdrop-filter: blur(16px);
+      z-index: 20;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-box {
+      width: min(92vw, 420px);
+      padding: 24px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(17,24,50,.96), rgba(10,14,28,.98));
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .spinner {
+      width: 54px;
+      height: 54px;
+      border: 4px solid rgba(129,140,248,.18);
+      border-top-color: #8b5cf6;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+      animation: spin .9s linear infinite;
+      box-shadow: 0 0 30px rgba(109,94,252,.2);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      min-width: 220px;
+      max-width: calc(100vw - 36px);
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(10,14,28,.96);
+      border: 1px solid var(--line);
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: .25s ease;
+      font-size: .78rem;
+      line-height: 1.5;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    .stat{
-      background:#fff;
-      border-radius:12px;
-      padding:12px;
-      box-shadow:var(--shadow);
-      border:1px solid #ececec;
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
-    .stat .k{font-size:12px;color:var(--muted);margin-bottom:4px}
-    .stat .v{font-size:18px;font-weight:800}
-
-    .modebox{
-      background:linear-gradient(135deg,#faf5ff 0%,#eef2ff 100%);
-      border:1px solid #ddd6fe;
-      border-radius:14px;
-      padding:12px;
-      margin-bottom:12px;
-    }
-
-    .checkrow{
-      display:flex;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-top:8px;
-    }
-
-    .checkrow label{
-      display:flex;
-      align-items:center;
-      gap:8px;
-      margin:0;
-      font-weight:500;
-    }
-
-    .checkrow input[type="radio"],
-    .checkrow input[type="checkbox"]{
-      width:auto;
-      padding:0;
-      margin:0;
-    }
-
-    .output{
-      width:100%;
-      min-height:65vh;
-      background:#000;
-      color:var(--terminal);
-      border:1px solid rgba(255,255,255,.12);
-      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-      line-height:1.5;
-    }
-
-    .right h2{
-      margin:0 0 6px;
-      color:#fff;
-    }
-
-    .right .sub{color:#9ca3af}
-
-    .footer-note{
-      font-size:12px;
-      color:var(--muted);
-      margin-top:8px;
-    }
-
-    .split-preview{
-      background:#fff;
-      border-radius:14px;
-      box-shadow:var(--shadow);
-      padding:12px;
-      border-left:5px solid var(--green);
-      margin-bottom:12px;
-    }
-
-    .split-preview pre{
-      white-space:pre-wrap;
-      word-break:break-word;
-      margin:0;
-      font-family:inherit;
-      color:#1f2937;
-      font-size:13px;
-      line-height:1.55;
-    }
-
-    @media (max-width: 980px){
-      .container{display:block}
-      .left{width:100%; margin-right:0; padding-bottom:12px}
-      .right{position:static; width:100%; height:auto}
-      .grid{grid-template-columns:1fr}
-      .statbar{grid-template-columns:1fr 1fr}
-      .topbar{flex-wrap:wrap}
+    @media (max-width: 760px) {
+      .content, .sidebar { padding: 16px; }
+      .hero { flex-direction: column; align-items: flex-start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .api-actions { grid-template-columns: 1fr; }
+      .result-head { flex-direction: column; align-items: flex-start; }
+      .result-actions { width: 100%; }
+      .toolbar { display: grid; grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="left">
-      <div class="topbar">
-        <button class="btn-purple" onclick="loadExample('battery')">⚡ ตัวอย่างแบตเตอรี่</button>
-        <button class="btn-blue" onclick="loadExample('chair')">🪑 ตัวอย่างเก้าอี้</button>
-        <button class="btn-orange" onclick="loadExample('tissue')">🧻 ตัวอย่างทิชชู่</button>
-        <button class="btn-green" onclick="updateResult()">🔄 สร้าง Prompt</button>
-        <button class="btn-ghost" onclick="clearForm()">🧹 ล้างข้อมูล</button>
-      </div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
 
-      <div class="statbar">
-        <div class="stat"><div class="k">Scene</div><div class="v" id="statScene">1</div></div>
-        <div class="stat"><div class="k">เวลารวม</div><div class="v" id="statDuration">10s</div></div>
-        <div class="stat"><div class="k">เวลา/Scene</div><div class="v" id="statPerScene">10s</div></div>
-        <div class="stat"><div class="k">โหมด Output</div><div class="v" id="statOutput">Both</div></div>
-      </div>
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <div style="font-weight:800; font-size:1rem;">กำลังสร้าง Final Prompt</div>
+      <div class="muted" style="margin-top:8px;">Gemini Native Full-Engine Mode กำลังประมวลผล IMAGE PROMPT และ VDO PROMPT แยกบล็อกให้อัตโนมัติ</div>
+    </div>
+  </div>
 
-      <div class="modebox">
-        <h2>🎯 Gemini Gem Mode</h2>
-        <p class="sub">ฟอร์มนี้จะประกอบคำสั่งสำหรับ Gem แนวไวรัลแบบ 1 Click 1 Story โดยให้คุณกรอก 5 ส่วนหลัก แล้วระบบจะสร้าง Prompt สำเร็จรูปสำหรับ Gemini อัตโนมัติ</p>
-        <div class="checkrow">
-          <label><input type="radio" name="outputMode" value="both" checked onchange="saveAndUpdate()"> IMAGE + VDO</label>
-          <label><input type="radio" name="outputMode" value="image" onchange="saveAndUpdate()"> IMAGE ONLY</label>
-          <label><input type="radio" name="outputMode" value="video" onchange="saveAndUpdate()"> VDO ONLY</label>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">✨</div>
+        <div>
+          <h1>Gemini Viral Prompt Builder PRO+</h1>
+          <p>สร้าง Final IMAGE PROMPT และ VDO PROMPT แบบแยกบล็อกสวยๆ ในหน้าเดียว พร้อมใช้ Gemini API Key บนเครื่องนี้</p>
         </div>
       </div>
 
-      <div class="grid">
-        <div class="card">
-          <h2>1) สินค้า</h2>
-          <p class="sub">ระบุชื่อสินค้าให้ชัด เช่น แบตเตอรี่ GS, เก้าอี้สำนักงาน, Scott Extra 6-roll</p>
-          <input id="product" placeholder="เช่น แบตเตอรี่ GS / เก้าอี้สำนักงาน / Scott Extra 6-roll" oninput="saveAndUpdate()">
-          <div class="chips">
-            <button class="chip" type="button" onclick="setField('product','แบตเตอรี่ GS')">แบตเตอรี่ GS</button>
-            <button class="chip" type="button" onclick="setField('product','เก้าอี้สำนักงาน')">เก้าอี้สำนักงาน</button>
-            <button class="chip" type="button" onclick="setField('product','Scott Extra 6-roll')">Scott Extra</button>
+      <div class="panel api-card">
+        <div class="api-head" onclick="toggleGeminiApiPanel()">
+          <div class="api-head-left">
+            <div class="api-icon">🔑</div>
+            <div>
+              <h3>Gemini API Key <span style="opacity:.7; font-weight:700;">(Opt)</span></h3>
+              <div class="muted" style="margin-top:4px;">Key จะถูกเก็บในเครื่องนี้เท่านั้น</div>
+            </div>
+          </div>
+          <div class="api-badges">
+            <span class="badge purple">สร้างฟรี</span>
+            <span class="collapse-icon" id="geminiApiCollapseIcon">▲</span>
           </div>
         </div>
 
-        <div class="card">
-          <h2>2) สถานที่</h2>
-          <p class="sub">สถานที่มีผลต่อ mood และความไวรัล เช่น ร้านจริง, ห้าง, โกดัง, ตลาด</p>
-          <input id="location" placeholder="เช่น ร้านแบตเตอรี่ / ร้านเฟอร์นิเจอร์ / ห้าง / โกดัง" oninput="saveAndUpdate()">
+        <div class="api-body" id="geminiApiPanelBody">
+          <div class="api-input-wrap">
+            <input id="userApiKey" class="api-input" type="password" placeholder="วาง Gemini API Key ที่นี่" oninput="handleGeminiKeyInput(this.value)" />
+            <button class="eye-btn" type="button" onclick="event.stopPropagation(); toggleGeminiKeyVisibility()">👁</button>
+          </div>
+
+          <div class="api-actions">
+            <button class="api-btn btn-green" type="button" onclick="connectGeminiKey()">เชื่อมต่อ Key</button>
+            <button class="api-btn btn-secondary" type="button" onclick="testGeminiKey()">ทดสอบ Key</button>
+            <button class="api-btn btn-red" type="button" onclick="promptDeleteGeminiKey()">ลบ</button>
+          </div>
+
+          <div class="api-status" id="geminiKeyStatus">ยังไม่ได้เชื่อมต่อ Gemini API Key • ระบบจะเก็บ Key ใน localStorage ของเครื่องนี้เท่านั้น</div>
+          <div class="native-status" id="geminiNativeStatus">⚡ Gemini Native Full-Engine Mode พร้อมใช้งาน</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Input Builder</h2>
+          <small>5 ช่องหลัก</small>
+        </div>
+
+        <div class="field">
+          <label for="product">1) สินค้า</label>
+          <input id="product" class="input" placeholder="เช่น Scott Extra 6-roll / แบตเตอรี่ GS / เก้าอี้สำนักงาน" />
           <div class="chips">
-            <button class="chip" type="button" onclick="setField('location','ร้านแบตเตอรี่')">ร้านแบตเตอรี่</button>
-            <button class="chip" type="button" onclick="setField('location','ร้านเฟอร์นิเจอร์')">ร้านเฟอร์นิเจอร์</button>
-            <button class="chip" type="button" onclick="setField('location','ห้างสรรพสินค้า')">ห้างสรรพสินค้า</button>
+            <button class="chip" type="button" onclick="setField('product','Scott Extra 6-roll tissue packs')">Scott Extra</button>
+            <button class="chip" type="button" onclick="setField('product','แบตเตอรี่ GS Tough')">GS Tough</button>
+            <button class="chip" type="button" onclick="setField('product','เก้าอี้สำนักงานสีดำ')">เก้าอี้สำนักงาน</button>
           </div>
         </div>
 
-        <div class="card grid-1">
-          <h2>3) มุมมองสินค้า</h2>
-          <p class="sub">อธิบายมุมภาพหรือการนำเสนอ เช่น เรียงยาวเต็มร้าน, ซูมป้ายราคา, กองสูงล้นร้าน, คนจับสินค้า</p>
-          <textarea id="view" rows="5" placeholder="เช่น เรียงยาวเต็มร้าน ซูมป้ายลดราคา มีมือคนจับหน้าสุด กล้องเดินแพนเข้าแบบรีบๆ" oninput="saveAndUpdate()"></textarea>
+        <div class="field">
+          <label for="location">2) สถานที่</label>
+          <input id="location" class="input" placeholder="เช่น ห้างสรรพสินค้า / ร้านแบตเตอรี่ / ร้านเฟอร์นิเจอร์ / โกดัง" />
           <div class="chips">
-            <button class="chip" type="button" onclick="appendView('เรียงยาวเต็มร้าน')">เรียงยาวเต็มร้าน</button>
-            <button class="chip" type="button" onclick="appendView('ซูมป้ายลดราคา')">ซูมป้ายลดราคา</button>
+            <button class="chip" type="button" onclick="setField('location','ห้างสรรพสินค้าช่วงลดราคา')">ห้างสรรพสินค้า</button>
+            <button class="chip" type="button" onclick="setField('location','ร้านแบตเตอรี่แน่นสินค้า')">ร้านแบตเตอรี่</button>
+            <button class="chip" type="button" onclick="setField('location','ร้านเฟอร์นิเจอร์แสงสว่างจัด')">ร้านเฟอร์นิเจอร์</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="view">3) มุมมองสินค้า</label>
+          <textarea id="view" class="textarea" placeholder="เช่น กองสูงล้นร้าน ซูมป้ายเหลือง มีมือคนจับสินค้า แพนกล้องเร็ว คนเดินผ่านเบลอ"></textarea>
+          <div class="chips">
             <button class="chip" type="button" onclick="appendView('กองสูงล้นร้าน')">กองสูงล้นร้าน</button>
-            <button class="chip" type="button" onclick="appendView('มีมือคนหยิบหรือจับสินค้า')">มีมือคนจับสินค้า</button>
-            <button class="chip" type="button" onclick="appendView('แพนกล้องเข้าอย่างรวดเร็ว')">แพนกล้องเข้า</button>
+            <button class="chip" type="button" onclick="appendView('ซูมป้ายเหลือง')">ซูมป้ายเหลือง</button>
+            <button class="chip" type="button" onclick="appendView('มีมือคนจับสินค้า')">มีมือจับสินค้า</button>
+            <button class="chip" type="button" onclick="appendView('แพนกล้องเร็วแบบมือถือ')">แพนกล้องเร็ว</button>
+            <button class="chip" type="button" onclick="appendView('คนเดินผ่านด้านหลังเบลอ')">คนเบลอด้านหลัง</button>
           </div>
         </div>
 
-        <div class="card">
-          <h2>4) จำนวน Scene</h2>
-          <p class="sub">ถ้า 10 วินาที แนะนำ 1 Scene หรือ 2 Scene แบบกระชับ</p>
-          <select id="sceneCount" onchange="saveAndUpdate()">
+        <div class="field">
+          <label for="sceneCount">4) จำนวน Scene</label>
+          <select id="sceneCount" class="select">
             <option value="1">1 Scene</option>
             <option value="2">2 Scene</option>
             <option value="3">3 Scene</option>
             <option value="4">4 Scene</option>
           </select>
+          <div class="hint">10 วินาที ถ้าต้องการจบขายไว แนะนำ 1 Scene หรือ 2 Scene</div>
         </div>
 
-        <div class="card">
-          <h2>5) เวลาทั้งหมด</h2>
-          <p class="sub">ระบบจะคำนวณเวลาเฉลี่ยต่อ Scene ให้อัตโนมัติ</p>
-          <select id="duration" onchange="saveAndUpdate()">
+        <div class="field" style="margin-bottom:0;">
+          <label for="duration">5) เวลาทั้งหมด</label>
+          <select id="duration" class="select">
             <option value="8">8 วินาที</option>
             <option value="10" selected>10 วินาที</option>
             <option value="12">12 วินาที</option>
@@ -342,234 +739,500 @@
         </div>
       </div>
 
-      <div class="split-preview">
-        <h2>🧠 สรุปอินพุตก่อนส่งเข้า Gem</h2>
-        <pre id="summaryPreview"></pre>
+      <div class="toolbar">
+        <button class="btn btn-secondary" type="button" onclick="loadExample('tissue')">🧻 ตัวอย่างทิชชู่</button>
+        <button class="btn btn-secondary" type="button" onclick="loadExample('battery')">🔋 ตัวอย่างแบต</button>
+        <button class="btn btn-secondary" type="button" onclick="loadExample('chair')">🪑 ตัวอย่างเก้าอี้</button>
+        <button class="btn btn-soft" type="button" onclick="clearForm()">🧹 ล้างข้อมูล</button>
       </div>
-    </div>
 
-    <div class="right">
-      <h2>📄 Gemini Gem Prompt</h2>
-      <p class="sub">คัดลอกข้อความนี้ไปวางใน Gemini หรือส่งต่อให้ Gem ใช้งานได้ทันที</p>
-      <textarea id="result" class="output" readonly></textarea>
-      <div class="row">
-        <button class="btn-green" onclick="copyText()">📋 Copy Prompt</button>
-        <button class="btn-blue" onclick="downloadText()">⬇️ Save .txt</button>
+      <button class="btn btn-primary" style="width:100%;" id="generateBtn" type="button" onclick="generatePrompts()">🚀 สร้าง Prompt</button>
+    </aside>
+
+    <main class="content">
+      <div class="hero">
+        <div>
+          <h2>Final Prompt Workspace</h2>
+          <p>หน้านี้จะไม่แสดงโครง Gemini Gem Prompt ให้เห็นด้านหน้า แต่จะส่ง system/user instructions แบบซ่อนเข้า Gemini API แล้วคืนค่าเป็น Final IMAGE PROMPT และ Final VDO PROMPT ที่พร้อมคัดลอกใช้งานทันที</p>
+        </div>
+        <div class="hero-badge">⚡ Native Full‑Engine Prompt Mode</div>
       </div>
-      <p class="footer-note">เวอร์ชันนี้ออกแบบจากโครง UI แบบ Prompt Builder เดิม แต่ปรับให้โฟกัสกับ 5 อินพุตหลักสำหรับ Gemini Gem โดยตรง</p>
-    </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Scene</div><div class="v" id="statScene">1</div></div>
+        <div class="stat"><div class="k">เวลารวม</div><div class="v" id="statDuration">10s</div></div>
+        <div class="stat"><div class="k">เวลา / Scene</div><div class="v" id="statPerScene">10s</div></div>
+        <div class="stat"><div class="k">สถานะ</div><div class="v" id="statStatus">Ready</div></div>
+      </div>
+
+      <div id="emptyState" class="empty">
+        <div class="icon">✨</div>
+        <h3>พร้อมสร้าง Final Prompt</h3>
+        <p>กรอกข้อมูล 5 ช่องด้านซ้าย ใส่ Gemini API Key แล้วกด <strong>สร้าง Prompt</strong> ระบบจะคืนผลลัพธ์เป็น IMAGE PROMPT และ VDO PROMPT แยกบล็อกสวยๆ พร้อมปุ่มคัดลอกในหน้าเดียว</p>
+      </div>
+
+      <div id="resultsWrap" style="display:none;">
+        <div class="result-grid">
+          <section class="result-card">
+            <div class="result-head">
+              <div class="result-head-left">
+                <div class="result-icon image">🖼</div>
+                <div>
+                  <h3 class="result-title">IMAGE PROMPT</h3>
+                  <div class="result-sub">Final prompt พร้อมใช้สำหรับสร้างภาพแนวไวรัล 9:16</div>
+                </div>
+              </div>
+              <div class="result-actions">
+                <button class="mini-btn" id="copyImageBtn" type="button" onclick="copyBlock('imagePrompt','copyImageBtn')">คัดลอก IMAGE</button>
+              </div>
+            </div>
+            <div class="result-body">
+              <textarea id="imagePrompt" class="prompt-output" readonly placeholder="ผลลัพธ์ IMAGE PROMPT จะปรากฏที่นี่"></textarea>
+            </div>
+          </section>
+
+          <section class="result-card">
+            <div class="result-head">
+              <div class="result-head-left">
+                <div class="result-icon video">🎬</div>
+                <div>
+                  <h3 class="result-title">VDO PROMPT</h3>
+                  <div class="result-sub">Final prompt พร้อมใช้สำหรับสร้างวิดีโอพร้อม Scene ครบตามจำนวนที่ระบุ</div>
+                </div>
+              </div>
+              <div class="result-actions">
+                <button class="mini-btn" id="copyVideoBtn" type="button" onclick="copyBlock('videoPrompt','copyVideoBtn')">คัดลอก VDO</button>
+              </div>
+            </div>
+            <div class="result-body">
+              <textarea id="videoPrompt" class="prompt-output" readonly placeholder="ผลลัพธ์ VDO PROMPT จะปรากฏที่นี่"></textarea>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="summary-card">
+        <h3>Input Summary</h3>
+        <pre id="summaryPreview" class="summary-pre">ยังไม่มีข้อมูล</pre>
+      </section>
+    </main>
   </div>
 
   <script>
-    const LS_KEY = 'GEMINI_VIRAL_PROMPT_BUILDER_PRO_V2';
+    const LS_FORM = 'GEMINI_FINAL_PROMPT_PRO_FORM_V1';
+    const LS_KEY = 'userGeminiApiKey';
+    const DEFAULT_MODEL = 'gemini-2.5-flash';
 
-    function el(id){ return document.getElementById(id); }
+    const $ = (id) => document.getElementById(id);
 
-    function getOutputMode(){
-      const checked = document.querySelector('input[name="outputMode"]:checked');
-      return checked ? checked.value : 'both';
+    function showToast(message) {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
-    function setOutputMode(mode){
-      const target = document.querySelector(`input[name="outputMode"][value="${mode}"]`);
-      if(target) target.checked = true;
+    function setLoading(isLoading) {
+      $('loadingOverlay').classList.toggle('show', isLoading);
+      $('generateBtn').disabled = isLoading;
+      $('generateBtn').textContent = isLoading ? 'กำลังสร้าง Prompt...' : '🚀 สร้าง Prompt';
+      $('statStatus').textContent = isLoading ? 'Loading' : 'Ready';
     }
 
-    function getFormData(){
-      return {
-        product: el('product').value.trim(),
-        location: el('location').value.trim(),
-        view: el('view').value.trim(),
-        sceneCount: Number(el('sceneCount').value || 1),
-        duration: Number(el('duration').value || 10),
-        outputMode: getOutputMode()
-      };
-    }
-
-    function saveData(){
-      localStorage.setItem(LS_KEY, JSON.stringify(getFormData()));
-    }
-
-    function loadData(){
-      const raw = localStorage.getItem(LS_KEY);
-      if(!raw) return;
-      try{
-        const data = JSON.parse(raw);
-        el('product').value = data.product || '';
-        el('location').value = data.location || '';
-        el('view').value = data.view || '';
-        el('sceneCount').value = String(data.sceneCount || 1);
-        el('duration').value = String(data.duration || 10);
-        setOutputMode(data.outputMode || 'both');
-      }catch(err){
-        console.error('loadData error', err);
+    function saveUserApiKey(key) {
+      if (key && key.trim()) {
+        localStorage.setItem(LS_KEY, key.trim());
+      } else {
+        localStorage.removeItem(LS_KEY);
       }
     }
 
-    function scenePlan(sceneCount){
-      const plans = {
-        1: '- Scene 1 = Hook + Product showcase + Price shock + CTA ในฉากเดียว',
-        2: '- Scene 1 = Hook ดึงสายตา + บรรยากาศร้านหรือความโกลาหล\n- Scene 2 = Product close-up + Zoom ป้ายราคา + CTA ปิดการขาย',
-        3: '- Scene 1 = Hook\n- Scene 2 = Product showcase\n- Scene 3 = CTA ปิดการขาย',
-        4: '- Scene 1 = Hook\n- Scene 2 = Crowd / store energy\n- Scene 3 = Product + price tag\n- Scene 4 = CTA'
-      };
-      return plans[sceneCount] || plans[1];
+    function getUserApiKey() {
+      return localStorage.getItem(LS_KEY) || '';
     }
 
-    function formatPerScene(duration, sceneCount){
+    function getActiveApiKey() {
+      return getUserApiKey();
+    }
+
+    function handleGeminiKeyInput(key) {
+      saveUserApiKey(key);
+      const hasKey = !!(key && key.trim());
+      updateGeminiKeyStatus(
+        hasKey
+          ? 'พิมพ์ Key แล้ว • กดเชื่อมต่อหรือทดสอบได้ทันที'
+          : 'ยังไม่ได้เชื่อมต่อ Gemini API Key • ระบบจะเก็บ Key ใน localStorage ของเครื่องนี้เท่านั้น',
+        hasKey
+      );
+    }
+
+    function updateGeminiKeyStatus(message, isConnected = false) {
+      const el = $('geminiKeyStatus');
+      if (!el) return;
+      el.textContent = message;
+      el.style.color = isConnected ? '#93c5fd' : '#97a2c4';
+    }
+
+    function updateGeminiNativeModeStatus(message) {
+      const el = $('geminiNativeStatus');
+      if (el) el.textContent = message;
+    }
+
+    function toggleGeminiApiPanel(forceOpen) {
+      const body = $('geminiApiPanelBody');
+      const icon = $('geminiApiCollapseIcon');
+      if (!body || !icon) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : body.style.display === 'none';
+      body.style.display = shouldOpen ? 'block' : 'none';
+      icon.style.transform = shouldOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function toggleGeminiKeyVisibility() {
+      const input = $('userApiKey');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function connectGeminiKey() {
+      const input = $('userApiKey');
+      const key = (input?.value || '').trim();
+      if (!key) {
+        updateGeminiKeyStatus('กรุณาวาง Gemini API Key ก่อนเชื่อมต่อ', false);
+        toggleGeminiApiPanel(true);
+        showToast('กรุณาวาง Gemini API Key ก่อน');
+        return;
+      }
+      saveUserApiKey(key);
+      updateGeminiNativeModeStatus('⚡ Gemini Native Full-Engine Mode • ใช้ Key ส่วนตัวแล้ว');
+      updateGeminiKeyStatus('เชื่อมต่อ Key เรียบร้อย • ระบบจะใช้ Key นี้ในการเรียก Gemini', true);
+      showToast('เชื่อมต่อ Gemini API Key แล้ว');
+    }
+
+    async function testGeminiKey() {
+      const input = $('userApiKey');
+      const key = (input?.value || '').trim();
+      if (!key) {
+        updateGeminiKeyStatus('กรุณาวาง Gemini API Key ก่อนทดสอบ', false);
+        toggleGeminiApiPanel(true);
+        showToast('ยังไม่มี Gemini API Key');
+        return;
+      }
+      updateGeminiKeyStatus('กำลังทดสอบ Gemini API Key...', false);
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data?.error?.message || `Gemini API Error ${response.status}`);
+        }
+        saveUserApiKey(key);
+        updateGeminiNativeModeStatus('⚡ Gemini Native Full-Engine Mode • ทดสอบ Key ผ่านแล้ว');
+        updateGeminiKeyStatus('ทดสอบ Key สำเร็จ • พร้อมใช้งานกับ Gemini Native Full-Engine Mode', true);
+        showToast('ทดสอบ Gemini API Key สำเร็จ');
+      } catch (error) {
+        updateGeminiKeyStatus(`ทดสอบ Key ไม่ผ่าน • ${error.message}`, false);
+        showToast('ทดสอบ Key ไม่ผ่าน');
+      }
+    }
+
+    function promptDeleteGeminiKey() {
+      const hasKey = !!getUserApiKey();
+      if (!hasKey) {
+        updateGeminiKeyStatus('ยังไม่มี Key ให้ลบ', false);
+        showToast('ยังไม่มี Key ให้ลบ');
+        return;
+      }
+      const ok = window.confirm('ยืนยันการลบ Gemini API Key ที่เก็บในเครื่องนี้?');
+      if (!ok) return;
+      deleteGeminiKeyConfirmed();
+    }
+
+    function deleteGeminiKeyConfirmed() {
+      saveUserApiKey('');
+      const input = $('userApiKey');
+      if (input) input.value = '';
+      updateGeminiNativeModeStatus('⚡ Gemini Native Full-Engine Mode พร้อมใช้งาน');
+      updateGeminiKeyStatus('ลบ Gemini API Key แล้ว • ระบบจะรอให้ใส่ Key ใหม่', false);
+      showToast('ลบ Gemini API Key แล้ว');
+    }
+
+    function getFormData() {
+      return {
+        product: $('product').value.trim(),
+        location: $('location').value.trim(),
+        view: $('view').value.trim(),
+        sceneCount: Number($('sceneCount').value || 1),
+        duration: Number($('duration').value || 10)
+      };
+    }
+
+    function saveForm() {
+      localStorage.setItem(LS_FORM, JSON.stringify(getFormData()));
+    }
+
+    function loadForm() {
+      const raw = localStorage.getItem(LS_FORM);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        $('product').value = data.product || '';
+        $('location').value = data.location || '';
+        $('view').value = data.view || '';
+        $('sceneCount').value = String(data.sceneCount || 1);
+        $('duration').value = String(data.duration || 10);
+      } catch (error) {
+        console.error('Failed to load form', error);
+      }
+    }
+
+    function setField(id, value) {
+      $(id).value = value;
+      saveAndRefresh();
+    }
+
+    function appendView(text) {
+      const current = $('view').value.trim();
+      $('view').value = current ? `${current}, ${text}` : text;
+      saveAndRefresh();
+    }
+
+    function clearForm() {
+      $('product').value = '';
+      $('location').value = '';
+      $('view').value = '';
+      $('sceneCount').value = '1';
+      $('duration').value = '10';
+      $('imagePrompt').value = '';
+      $('videoPrompt').value = '';
+      $('resultsWrap').style.display = 'none';
+      $('emptyState').style.display = 'flex';
+      saveAndRefresh();
+      showToast('ล้างข้อมูลแล้ว');
+    }
+
+    function loadExample(type) {
+      const examples = {
+        tissue: {
+          product: 'Scott Extra 6-roll tissue packs',
+          location: 'ห้างสรรพสินค้าช่วงลดราคา คนเดินพลุกพล่าน',
+          view: 'กองทิชชู่สูงเป็นภูเขาใหญ่กลางทางเดินห้าง ซูมป้ายเหลือง 50 บาท มีมือพนักงานแตะกองสินค้า คนเดินผ่านด้านหลังเบลอ กล้องมือถือแบบรีบๆ',
+          sceneCount: 1,
+          duration: 8
+        },
+        battery: {
+          product: 'แบตเตอรี่ GS Tough สีขาวน้ำเงิน',
+          location: 'ร้านแบตเตอรี่แน่นสินค้า มีถนนด้านนอกเห็นคนผ่าน',
+          view: 'ช่างใส่ถุงมือยกแบตขึ้นโชว์หน้ากล้อง ซูมป้ายเหลืองลดราคา 300 บาท ฉากหลังเต็มไปด้วยแบตเรียงแน่น แสงร้านจริงคมชัด',
+          sceneCount: 1,
+          duration: 10
+        },
+        chair: {
+          product: 'เก้าอี้สำนักงานสีดำพนักสูง',
+          location: 'ร้านเฟอร์นิเจอร์แสงสว่างจัด เรียงสินค้าเต็มร้าน',
+          view: 'เก้าอี้เรียงยาวเต็มร้าน มือคนจับเก้าอี้ตัวหน้า ซูมป้ายเหลืองลดราคา 250 บาท แพนกล้องเข้าอย่างเร็ว คนหลังฉากเบลอเล็กน้อย',
+          sceneCount: 1,
+          duration: 10
+        }
+      };
+      const ex = examples[type];
+      if (!ex) return;
+      $('product').value = ex.product;
+      $('location').value = ex.location;
+      $('view').value = ex.view;
+      $('sceneCount').value = String(ex.sceneCount);
+      $('duration').value = String(ex.duration);
+      saveAndRefresh();
+      showToast('โหลดตัวอย่างแล้ว');
+    }
+
+    function formatPerScene(duration, sceneCount) {
       const val = duration / Math.max(sceneCount, 1);
       return Number.isInteger(val) ? `${val}s` : `${val.toFixed(1)}s`;
     }
 
-    function buildSummary(data){
-      return [
+    function updateSummary() {
+      const data = getFormData();
+      $('summaryPreview').textContent = [
         `สินค้า: ${data.product || '-'}`,
         `สถานที่: ${data.location || '-'}`,
         `มุมมองสินค้า: ${data.view || '-'}`,
         `จำนวน Scene: ${data.sceneCount}`,
         `เวลาทั้งหมด: ${data.duration} วินาที`,
-        `เวลาเฉลี่ยต่อ Scene: ${formatPerScene(data.duration, data.sceneCount)}`,
-        `โหมด Output: ${data.outputMode.toUpperCase()}`
+        `เวลาเฉลี่ยต่อ Scene: ${formatPerScene(data.duration, data.sceneCount)}`
       ].join('\n');
+
+      $('statScene').textContent = String(data.sceneCount);
+      $('statDuration').textContent = `${data.duration}s`;
+      $('statPerScene').textContent = formatPerScene(data.duration, data.sceneCount);
     }
 
-    function buildWantedOutput(mode, sceneCount){
-      let out = '';
-      if(mode === 'both' || mode === 'image'){
-        out += '## IMAGE PROMPT:\n';
-        out += 'Scene 1: ...\n\n';
+    function saveAndRefresh() {
+      saveForm();
+      updateSummary();
+    }
+
+    function validateForm(data) {
+      if (!data.product) return 'กรุณากรอกสินค้า';
+      if (!data.location) return 'กรุณากรอกสถานที่';
+      if (!data.view) return 'กรุณากรอกมุมมองสินค้า';
+      return '';
+    }
+
+    function buildSystemInstruction() {
+      return `You are a specialist prompt engineer for Thai viral product content.\n\nYour job is to output FINAL-READY prompts only, not analysis.\n\nYou must generate two polished deliverables:\n1) image_prompt: a single final image generation prompt for a vertical 9:16 promotional image\n2) video_prompt: a single final video generation prompt containing all scenes in sequence\n\nRules:\n- Use a Thai retail viral style inspired by real smartphone UGC shopping clips.\n- The output must feel like real Thai store content that stops scrolling immediately.\n- Prioritize price-shock psychology, scarcity, crowd energy, yellow price sign, raw handheld realism, and product-first framing.\n- No subtitles in video prompt.\n- If people appear, avoid clear faces; prefer hands, arms, backs, or blurred passersby.\n- For video prompt, distribute time naturally across the requested scene count.\n- Keep both prompts fully final and ready to use.\n- Do not explain, do not use markdown fences, do not add extra keys outside schema.\n- The video prompt must include all requested scenes in one cohesive block.\n- The image prompt must be a single continuous final prompt paragraph.\n- Use Thai voiceover lines inside the video prompt when appropriate.\n- Mention bold yellow sale sign naturally in both outputs when it fits.`;
+    }
+
+    function buildUserPrompt(data) {
+      return `Create final production-ready prompts using these inputs.\n\nProduct: ${data.product}\nLocation: ${data.location}\nView / shot direction: ${data.view}\nScene count: ${data.sceneCount}\nTotal duration: ${data.duration} seconds\nAverage duration per scene: ${formatPerScene(data.duration, data.sceneCount)}\n\nRequirements:\n- Return one final image prompt and one final video prompt.\n- The image prompt must be vertical 9:16 and highly commercial, hyper-realistic smartphone UGC style.\n- The video prompt must include Scene 1 to Scene ${data.sceneCount} in sequence, with strong Thai off-camera voiceover energy, camera movement, sound effects, and rules.\n- Make the output feel like a Thai viral shopping clip or promo filmed in a real store.\n- Use a strong yellow price sign with realistic Thai price wording when suitable.\n- Keep it safe and platform-friendly: no extreme claims, no medical claims, no guaranteed results.\n- Final only.`;
+    }
+
+    function buildResponseSchema() {
+      return {
+        type: 'OBJECT',
+        properties: {
+          image_prompt: {
+            type: 'STRING',
+            description: 'Single final image generation prompt ready to use.'
+          },
+          video_prompt: {
+            type: 'STRING',
+            description: 'Single final video generation prompt containing all scenes in one block.'
+          }
+        },
+        required: ['image_prompt', 'video_prompt'],
+        propertyOrdering: ['image_prompt', 'video_prompt']
+      };
+    }
+
+    async function callGeminiNative(data) {
+      const apiKey = getActiveApiKey();
+      if (!apiKey) {
+        throw new Error('ยังไม่มี Gemini API Key กรุณาวาง Key แล้วกดเชื่อมต่อก่อน');
       }
-      if(mode === 'both' || mode === 'video'){
-        out += '## VDO PROMPT:\n';
-        for(let i=1;i<=sceneCount;i++){
-          out += `Scene ${i}: ...\n`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(DEFAULT_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: buildSystemInstruction() }]
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: buildUserPrompt(data) }]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.85,
+          maxOutputTokens: 4096,
+          responseMimeType: 'application/json',
+          responseSchema: buildResponseSchema()
         }
+      };
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const raw = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(raw?.error?.message || `Gemini API Error ${response.status}`);
       }
-      return out.trim();
+
+      const text = raw?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('')?.trim();
+      if (!text) {
+        throw new Error('Gemini ไม่ได้ส่งข้อความกลับมา');
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (err) {
+        const jsonMatch = text.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('ไม่สามารถแปลงผลลัพธ์เป็น JSON ได้');
+        parsed = JSON.parse(jsonMatch[0]);
+      }
+
+      return {
+        image_prompt: String(parsed.image_prompt || '').trim(),
+        video_prompt: String(parsed.video_prompt || '').trim()
+      };
     }
 
-    function buildPrompt(data){
-      return `คุณคือ TH VIRAL SHOPPING CHAOS CREATOR V2 PRO\n\n` +
-`ภารกิจของคุณคือสร้าง Final Prompt สำเร็จรูปสำหรับคอนเทนต์ไวรัลขายสินค้าแบบไทยแนว 1 Click 1 Story โดยอิงจากข้อมูลผู้ใช้ด้านล่าง และต้องตอบเป็น Prompt พร้อมใช้ทันที\n\n` +
-`[ข้อมูลจากผู้ใช้]\n` +
-`สินค้า: ${data.product || '-'}\n` +
-`สถานที่: ${data.location || '-'}\n` +
-`มุมมองสินค้า: ${data.view || '-'}\n` +
-`จำนวน Scene: ${data.sceneCount}\n` +
-`เวลาทั้งหมด: ${data.duration} วินาที\n` +
-`เวลาเฉลี่ยต่อ Scene: ${formatPerScene(data.duration, data.sceneCount)}\n` +
-`โหมด Output: ${data.outputMode.toUpperCase()}\n\n` +
-`[กฎบังคับ]\n` +
-`1. ใช้สไตล์ Hyper realistic, smartphone shot, UGC raw style, viral TikTok style\n` +
-`2. ต้องให้บรรยากาศร้านจริง ของจริง ขายจริง คนหยุดดูทันที\n` +
-`3. ต้องมี psychology ความรู้สึกของถูก ของใกล้หมด หรือลดหนักแบบชัดเจน\n` +
-`4. เน้นป้ายเหลืองเด่นมากในภาพหรือวิดีโอ และให้ข้อความบนป้ายดูสะดุดตา\n` +
-`5. ถ้ามีคนในฉาก ให้เห็นแค่มือ แขน หลัง หรือเบลอหน้า ห้ามเน้นหน้าชัด\n` +
-`6. ถ้าเป็นวิดีโอ ให้ใช้เสียงพากย์ภาษาไทยแนวเร่งด่วน ขายเก่ง ฟังแล้วอยากซื้อทันที\n` +
-`7. ห้ามมี subtitles ในวิดีโอ\n` +
-`8. ทุกผลลัพธ์ต้องเหมือนคอนเทนต์ไวรัลหน้าร้านจริงในไทย\n` +
-`9. ถ้า Scene มากกว่า 1 ให้กระจายจังหวะเวลาอย่างเหมาะสมเองตามเวลารวม\n` +
-`10. Vertical 9:16 ทุกครั้ง\n\n` +
-`[แนวทาง Scene]\n${scenePlan(data.sceneCount)}\n\n` +
-`[สิ่งที่ต้องสร้าง]\n` +
-`- สร้างผลลัพธ์เป็น Final Prompt เท่านั้น\n` +
-`- ห้ามอธิบายแนวคิด\n` +
-`- ห้ามสรุปขั้นตอน\n` +
-`- ห้ามตอบเป็น bullet วิเคราะห์\n` +
-`- ต้องตอบให้อยู่ในรูปแบบด้านล่างเท่านั้น\n\n` +
-`${buildWantedOutput(data.outputMode, data.sceneCount)}`;
-    }
-
-    function updateStats(data){
-      el('statScene').textContent = data.sceneCount;
-      el('statDuration').textContent = `${data.duration}s`;
-      el('statPerScene').textContent = formatPerScene(data.duration, data.sceneCount);
-      el('statOutput').textContent = data.outputMode === 'both' ? 'Both' : data.outputMode === 'image' ? 'Image' : 'Video';
-    }
-
-    function updateResult(){
+    async function generatePrompts() {
       const data = getFormData();
-      saveData();
-      updateStats(data);
-      el('summaryPreview').textContent = buildSummary(data);
-      el('result').value = buildPrompt(data);
-    }
-
-    function saveAndUpdate(){
-      updateResult();
-    }
-
-    function setField(id, value){
-      el(id).value = value;
-      saveAndUpdate();
-    }
-
-    function appendView(text){
-      const current = el('view').value.trim();
-      el('view').value = current ? `${current}, ${text}` : text;
-      saveAndUpdate();
-    }
-
-    function clearForm(){
-      el('product').value = '';
-      el('location').value = '';
-      el('view').value = '';
-      el('sceneCount').value = '1';
-      el('duration').value = '10';
-      setOutputMode('both');
-      saveAndUpdate();
-    }
-
-    function loadExample(type){
-      if(type === 'battery'){
-        el('product').value = 'แบตเตอรี่ GS';
-        el('location').value = 'ร้านแบตเตอรี่';
-        el('view').value = 'พนักงานใส่ถุงมือยกแบตเตอรี่เข้าหากล้อง ซูมป้ายลดราคา กล้องมือถือแพนเร็ว บรรยากาศร้านจริงแน่นๆ';
-        el('sceneCount').value = '1';
-        el('duration').value = '10';
-        setOutputMode('both');
-      }else if(type === 'chair'){
-        el('product').value = 'เก้าอี้สำนักงาน';
-        el('location').value = 'ร้านเฟอร์นิเจอร์';
-        el('view').value = 'เก้าอี้เรียงยาวเต็มร้าน มีมือจับเก้าอี้ตัวหน้าสุด ซูมป้ายลดราคา 250 บาท แบบไวรัล';
-        el('sceneCount').value = '1';
-        el('duration').value = '10';
-        setOutputMode('both');
-      }else if(type === 'tissue'){
-        el('product').value = 'Scott Extra 6-roll';
-        el('location').value = 'ห้างสรรพสินค้า';
-        el('view').value = 'ทิชชู่กองสูงล้นทางเดินห้าง มีมือพนักงานเอื้อมแตะสินค้า ซูมป้ายเหลือง 50 บาท คนเดินผ่านเบลอ';
-        el('sceneCount').value = '1';
-        el('duration').value = '8';
-        setOutputMode('both');
+      const validationError = validateForm(data);
+      if (validationError) {
+        showToast(validationError);
+        return;
       }
-      saveAndUpdate();
+
+      try {
+        setLoading(true);
+        updateGeminiNativeModeStatus('⚡ Gemini Native Full-Engine Mode • กำลังสร้าง Final Prompt');
+        const result = await callGeminiNative(data);
+        $('imagePrompt').value = result.image_prompt;
+        $('videoPrompt').value = result.video_prompt;
+        $('resultsWrap').style.display = 'block';
+        $('emptyState').style.display = 'none';
+        $('statStatus').textContent = 'Done';
+        updateGeminiNativeModeStatus('⚡ Gemini Native Full-Engine Mode • สร้าง Final Prompt สำเร็จแล้ว');
+        showToast('สร้าง Final Prompt สำเร็จ');
+      } catch (error) {
+        $('statStatus').textContent = 'Error';
+        updateGeminiNativeModeStatus(`⚡ Gemini Native Full-Engine Mode • เกิดข้อผิดพลาด`);
+        updateGeminiKeyStatus(`เกิดข้อผิดพลาด • ${error.message}`, false);
+        showToast(error.message);
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
     }
 
-    function copyText(){
-      const target = el('result');
-      target.select();
-      target.setSelectionRange(0, 99999);
-      navigator.clipboard.writeText(target.value)
-        .then(() => alert('Copy Prompt สำเร็จ'))
-        .catch(() => alert('คัดลอกไม่สำเร็จ'));
+    async function copyBlock(id, btnId) {
+      const text = $(id).value || '';
+      if (!text.trim()) {
+        showToast('ยังไม่มีข้อความให้คัดลอก');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = $(btnId);
+        const old = btn.textContent;
+        btn.textContent = 'คัดลอกแล้ว';
+        btn.classList.add('success');
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove('success');
+        }, 1300);
+      } catch (error) {
+        showToast('คัดลอกไม่สำเร็จ');
+      }
     }
 
-    function downloadText(){
-      const blob = new Blob([el('result').value], {type:'text/plain;charset=utf-8'});
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'gemini_viral_prompt.txt';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(a.href);
-        a.remove();
-      }, 0);
+    function init() {
+      loadForm();
+      updateSummary();
+      const savedKey = getUserApiKey();
+      const input = $('userApiKey');
+      if (input && savedKey) input.value = savedKey;
+      toggleGeminiApiPanel(true);
+      if (savedKey) {
+        updateGeminiKeyStatus('พบ API Key ที่บันทึกไว้ในเครื่องนี้ • พร้อมใช้งาน', true);
+        updateGeminiNativeModeStatus('⚡ Gemini Native Full-Engine Mode');
+      } else {
+        updateGeminiKeyStatus('ยังไม่ได้เชื่อมต่อ Gemini API Key • ระบบจะเก็บ Key ใน localStorage ของเครื่องนี้เท่านั้น', false);
+      }
+
+      ['product','location','view','sceneCount','duration'].forEach((id) => {
+        const node = $(id);
+        node.addEventListener('input', saveAndRefresh);
+        node.addEventListener('change', saveAndRefresh);
+      });
     }
 
-    loadData();
-    updateResult();
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
